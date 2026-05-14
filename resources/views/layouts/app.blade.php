@@ -31,6 +31,7 @@
                 !Request::is('/') &&
                 !Request::is('dashboard') &&
                 !Request::is('booking/create') &&
+                !Request::is('booking/*') &&
                 !Request::is('payment*') &&
                 !Request::is('booking/success') &&
                 !Request::is('success*') &&

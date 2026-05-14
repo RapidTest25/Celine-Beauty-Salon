@@ -81,38 +81,75 @@
                 <!-- Services Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                     <template x-for="service in filteredServices" :key="service.id">
-                        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col">
-                            <template x-if="service.image">
-                                <img :src="'/storage/' + (service.image.includes('/') ? service.image : 'services/' + service.image)" alt="Service Image"
-                                    class="w-full h-40 object-cover rounded-xl mb-4" />
-                            </template>
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded-full"
-                                    x-text="service.category"></span>
-                                <template x-if="service.home_service">
-                                    <span
-                                        class="inline-block border border-green-200 text-green-700 bg-green-50 rounded-full px-2 py-0.5 text-xs font-semibold">Home</span>
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                            <div class="relative h-48 bg-gradient-to-br from-pink-100 to-purple-100 overflow-hidden">
+                                <template x-if="service.image">
+                                    <img :src="'/storage/' + (service.image.includes('/') ? service.image : 'services/' + service.image)" alt="Service"
+                                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                 </template>
-                            </div>
-                            <div class="text-lg font-bold leading-tight" x-text="service.name"></div>
-                            <div class="text-sm text-gray-600 mb-2" x-text="service.description"></div>
-                            <div class="flex justify-between items-center mb-4">
-                                <div class="flex items-center text-sm text-gray-600">
-                                    <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <path d="M12 8v4l3 3" />
-                                    </svg>
-                                    <span x-text="service.duration + ' min'"></span>
+                                <template x-if="!service.image">
+                                    <div class="w-full h-full flex items-center justify-center">
+                                        <svg class="w-16 h-16 text-pink-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                    </div>
+                                </template>
+                                <div class="absolute top-3 left-3 flex gap-2">
+                                    <span class="text-xs bg-white/90 backdrop-blur text-pink-600 px-2.5 py-1 rounded-full font-medium shadow-sm" x-text="service.category"></span>
+                                    <template x-if="service.home_service">
+                                        <span class="text-xs bg-green-500/90 backdrop-blur text-white px-2.5 py-1 rounded-full font-medium shadow-sm">Home</span>
+                                    </template>
                                 </div>
-                                <div class="text-lg font-bold text-pink-600"
-                                    x-text="'Rp ' + Number(service.price).toLocaleString('id-ID')"></div>
                             </div>
-                            <a :href="'{{ route('booking.create') }}'"
-                                class="w-full block bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-4 py-2 rounded-lg font-semibold text-center mt-4">Book
-                                Now</a>
+                            <div class="p-5 flex flex-col flex-1">
+                                <h4 class="text-lg font-bold text-gray-800 mb-1" x-text="service.name"></h4>
+                                <p class="text-sm text-gray-500 mb-3 line-clamp-2 flex-1" x-text="service.description || 'Premium beauty treatment'"></p>
+                                <div class="flex justify-between items-center mb-4">
+                                    <div class="flex items-center gap-1 text-sm text-gray-500">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                        <span x-text="service.duration + ' min'"></span>
+                                    </div>
+                                    <div class="text-lg font-bold text-pink-600" x-text="'Rp ' + Number(service.price).toLocaleString('id-ID')"></div>
+                                </div>
+                                <a :href="'{{ route("booking.create") }}'"
+                                    class="w-full block bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-4 py-2.5 rounded-xl font-semibold text-center transition-all shadow-md hover:shadow-lg">Book Now</a>
+                            </div>
                         </div>
                     </template>
                 </div>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             </div>
         </section>
 
@@ -340,163 +377,82 @@
             </div>
         </footer>
     </div>
-    <!-- Modal Gallery with Tabs -->
-    <div id="galleryModal" class="fixed inset-0 z-50 bg-black bg-opacity-40 px-2 py-4 sm:px-0 sm:py-0"
-        style="display: none;">
-        <div class="flex items-center justify-center min-h-full">
-            <div
-                class="bg-white rounded-xl shadow-lg w-full max-w-md sm:max-w-4xl h-full sm:h-auto relative p-0 overflow-y-auto flex flex-col justify-center">
-                <button onclick="closeGalleryModal()"
-                    class="absolute top-2 right-2 sm:top-4 sm:right-4 z-50 hover:bg-gray-200 text-2xl w-10 h-10 flex items-center justify-center">&times;</button>
-                <div class="grid grid-cols-1 sm:grid-cols-2">
-                    <!-- Image Section -->
-                    <div
-                        class="relative flex flex-col items-center justify-center bg-gradient-to-br from-pink-100 to-purple-100 p-4 sm:p-8">
-                        <img id="modalImage" src="" alt=""
-                            class="w-full h-56 sm:h-80 object-cover rounded mb-4" />
-                        <div class="flex gap-2 mt-2">
-                            <button id="modalAfterBtn" class="px-4 py-2 rounded bg-pink-500 text-white text-sm"
-                                onclick="setModalImage('after')">After</button>
-                            <button id="modalBeforeBtn" class="px-4 py-2 rounded bg-gray-900 text-white text-sm"
-                                onclick="setModalImage('before')">Before</button>
-                        </div>
+    <!-- Gallery Modal -->
+    <div id="galleryModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" style="display:none;" onclick="if(event.target===this)closeGalleryModal()">
+        <div class="flex items-center justify-center min-h-full p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl relative overflow-hidden animate-fade-in">
+                <!-- Close Button -->
+                <button onclick="closeGalleryModal()" class="absolute top-4 right-4 z-50 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <!-- Image Section -->
+                <div class="relative bg-gray-900">
+                    <img id="modalImage" src="" alt="" class="w-full h-64 sm:h-80 object-contain" />
+                    <div id="modalImageButtons" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                        <button id="modalAfterBtn" onclick="setModalImage('after')" class="px-4 py-1.5 rounded-full bg-pink-500 text-white text-sm font-medium shadow-lg hover:bg-pink-600 transition">After</button>
+                        <button id="modalBeforeBtn" onclick="setModalImage('before')" class="px-4 py-1.5 rounded-full bg-white/90 text-gray-800 text-sm font-medium shadow-lg hover:bg-white transition">Before</button>
                     </div>
-                    <!-- Content Section -->
-                    <div class="p-4 sm:p-8 flex flex-col">
-                        <div class="mb-6">
-                            <div class="flex items-center justify-between mb-4">
-                                <span id="modalCategory"
-                                    class="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-3 py-1 rounded-full text-xs font-semibold"></span>
-                                <div class="flex items-center space-x-1 text-yellow-500">
-                                    <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20">
-                                        <polygon
-                                            points="9.9,1.1 7.6,6.6 1.6,7.5 6.2,11.7 4.9,17.6 9.9,14.4 14.9,17.6 13.6,11.7 18.2,7.5 12.2,6.6" />
-                                    </svg>
-                                    <span class="text-sm font-medium text-gray-600">Premium</span>
-                                </div>
-                            </div>
-                            <h2 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3"></h2>
-                            <p id="modalDesc" class="text-gray-600 leading-relaxed text-sm sm:text-base"></p>
-                        </div>
-                        <!-- Tabs -->
-                        <div class="mb-6">
-                            <div class="flex space-x-1 bg-gray-100 rounded-lg p-1">
-                                <button type="button" class="tab-btn px-3 sm:px-4 py-2 rounded text-sm sm:text-base"
-                                    onclick="setModalTab('details')">Details</button>
-                                <button type="button" class="tab-btn px-3 sm:px-4 py-2 rounded text-sm sm:text-base"
-                                    onclick="setModalTab('process')">Process</button>
-                                <button type="button" class="tab-btn px-3 sm:px-4 py-2 rounded text-sm sm:text-base"
-                                    onclick="setModalTab('benefits')">Benefits</button>
-                            </div>
-                        </div>
-                        <!-- Tab Content -->
-                        <div id="modalTabContent" class="flex-1 mb-6"></div>
-                        <!-- Action Buttons -->
-                        <div class="space-y-3">
-                            <button onclick="closeGalleryModal()"
-                                class="w-full border border-gray-200 text-gray-600 hover:bg-gray-50 bg-transparent py-3 rounded">Close
-                                Gallery</button>
-                        </div>
+                </div>
+                <!-- Content -->
+                <div class="p-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span id="modalCategory" class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full text-xs font-semibold"></span>
+                        <span id="modalDate" class="text-sm text-gray-400"></span>
+                    </div>
+                    <h2 id="modalTitle" class="text-2xl font-bold text-gray-900 mb-2"></h2>
+                    <p id="modalDesc" class="text-gray-600 mb-4"></p>
+                    <div id="modalClient" class="hidden items-center gap-2 text-sm text-gray-500 mb-4">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span>Client: <strong id="modalClientName"></strong></span>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="{{ route('booking.create') }}" class="flex-1 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white py-3 rounded-xl font-semibold text-center transition-all shadow-md">Book This Service</a>
+                        <button onclick="closeGalleryModal()" class="px-6 py-3 border-2 border-gray-200 text-gray-600 rounded-xl font-semibold hover:bg-gray-50 transition">Close</button>
                     </div>
                 </div>
             </div>
         </div>
-        <script>
-            var modalData = {};
+    </div>
 
-            function showGalleryModal(image, beforeImage, title, desc, category, client, date) {
-                modalData = {
-                    image,
-                    beforeImage,
-                    title,
-                    desc,
-                    category,
-                    client,
-                    date
-                };
-                document.getElementById('modalImage').src = image;
-                document.getElementById('modalCategory').innerText = category;
-                document.getElementById('modalTitle').innerText = title;
-                document.getElementById('modalDesc').innerText = desc;
-                setModalTab('details');
-                document.getElementById('galleryModal').style.display = 'block';
+    <script>
+        var modalData = {};
+        function showGalleryModal(image, beforeImage, title, desc, category, client, date) {
+            modalData = { image, beforeImage, title, desc, category, client, date };
+            document.getElementById('modalImage').src = image;
+            document.getElementById('modalCategory').innerText = category || 'Gallery';
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc || 'Beautiful results by our professional team.';
+            document.getElementById('modalDate').innerText = date || '';
+            if (client) {
+                document.getElementById('modalClient').classList.remove('hidden');
+                document.getElementById('modalClient').classList.add('flex');
+                document.getElementById('modalClientName').innerText = client;
+            } else {
+                document.getElementById('modalClient').classList.add('hidden');
+                document.getElementById('modalClient').classList.remove('flex');
             }
-
-            function setModalImage(type) {
-                if (type === 'before') {
-                    document.getElementById('modalImage').src = modalData.beforeImage || modalData.image;
-                } else {
-                    document.getElementById('modalImage').src = modalData.image;
-                }
+            if (!beforeImage) {
+                document.getElementById('modalImageButtons').style.display = 'none';
+            } else {
+                document.getElementById('modalImageButtons').style.display = 'flex';
             }
-
-            function setModalTab(tab) {
-                var content = '';
-                if (tab === 'details') {
-                    content = `
-        <div class='space-y-4'>
-          <div class='grid grid-cols-2 gap-4'>
-            <div class='border-pink-100 p-4 text-center rounded bg-pink-50'>
-              <svg class='h-6 w-6 text-pink-500 mx-auto mb-2' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/></svg>
-              <p class='text-sm text-gray-600'>Client</p>
-              <p class='font-semibold'>${modalData.client}</p>
-            </div>
-            <div class='border-pink-100 p-4 text-center rounded bg-pink-50'>
-              <svg class='h-6 w-6 text-pink-500 mx-auto mb-2' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' rx='2'/></svg>
-              <p class='text-sm text-gray-600'>Date</p>
-              <p class='font-semibold'>${modalData.date}</p>
-            </div>
-          </div>
-          <div class='bg-pink-50 p-4 rounded-lg border border-pink-100'>
-            <h4 class='font-semibold text-pink-800 mb-2'>Service Includes:</h4>
-            <ul class='text-sm text-pink-700 space-y-1'>
-              <li>• Professional consultation</li>
-              <li>• Premium products & tools</li>
-              <li>• Expert technique application</li>
-              <li>• Aftercare guidance</li>
-            </ul>
-          </div>
-        </div>
-      `;
-                } else if (tab === 'process') {
-                    content = `
-        <div class='space-y-4'>
-          <h4 class='font-semibold text-gray-800 mb-3'>Our Professional Process:</h4>
-          <div class='space-y-3'>
-            <div class='flex items-start space-x-3'><div class='w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold'>1</div><div><p class='font-medium text-gray-800'>Consultation</p><p class='text-sm text-gray-600'>Understanding your needs and preferences</p></div></div>
-            <div class='flex items-start space-x-3'><div class='w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold'>2</div><div><p class='font-medium text-gray-800'>Preparation</p><p class='text-sm text-gray-600'>Setting up with premium products and tools</p></div></div>
-            <div class='flex items-start space-x-3'><div class='w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold'>3</div><div><p class='font-medium text-gray-800'>Application</p><p class='text-sm text-gray-600'>Expert technique and careful attention to detail</p></div></div>
-            <div class='flex items-start space-x-3'><div class='w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold'>4</div><div><p class='font-medium text-gray-800'>Finishing</p><p class='text-sm text-gray-600'>Final touches and quality check</p></div></div>
-            <div class='flex items-start space-x-3'><div class='w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold'>5</div><div><p class='font-medium text-gray-800'>Aftercare</p><p class='text-sm text-gray-600'>Guidance for maintaining results</p></div></div>
-          </div>
-        </div>
-      `;
-                } else if (tab === 'benefits') {
-                    content = `
-        <div class='space-y-4'>
-          <h4 class='font-semibold text-gray-800 mb-3'>Why Choose This Service:</h4>
-          <div class='grid grid-cols-1 gap-3'>
-            <div class='flex items-center space-x-3 p-3 bg-gray-50 rounded-lg'><span class='text-pink-500'>★</span><div><p class='font-medium text-gray-800'>Long-lasting Results</p><p class='text-sm text-gray-600'>Professional quality that lasts</p></div></div>
-            <div class='flex items-center space-x-3 p-3 bg-gray-50 rounded-lg'><span class='text-pink-500'>★</span><div><p class='font-medium text-gray-800'>Expert Technique</p><p class='text-sm text-gray-600'>Certified professionals only</p></div></div>
-            <div class='flex items-center space-x-3 p-3 bg-gray-50 rounded-lg'><span class='text-pink-500'>★</span><div><p class='font-medium text-gray-800'>Premium Products</p><p class='text-sm text-gray-600'>High-quality materials used</p></div></div>
-            <div class='flex items-center space-x-3 p-3 bg-gray-50 rounded-lg'><span class='text-pink-500'>★</span><div><p class='font-medium text-gray-800'>Personalized Care</p><p class='text-sm text-gray-600'>Tailored to your unique needs</p></div></div>
-          </div>
-        </div>
-      `;
-                }
-                document.getElementById('modalTabContent').innerHTML = content;
-                // Highlight active tab
-                var btns = document.querySelectorAll('.tab-btn');
-                btns.forEach(function(btn) {
-                    btn.classList.remove('bg-pink-500', 'text-white');
-                });
-                if (tab === 'details') btns[0].classList.add('bg-pink-500', 'text-white');
-                if (tab === 'process') btns[1].classList.add('bg-pink-500', 'text-white');
-                if (tab === 'benefits') btns[2].classList.add('bg-pink-500', 'text-white');
+            document.getElementById('galleryModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function setModalImage(type) {
+            if (type === 'before' && modalData.beforeImage) {
+                document.getElementById('modalImage').src = modalData.beforeImage;
+                document.getElementById('modalAfterBtn').className = 'px-4 py-1.5 rounded-full bg-white/90 text-gray-800 text-sm font-medium shadow-lg hover:bg-white transition';
+                document.getElementById('modalBeforeBtn').className = 'px-4 py-1.5 rounded-full bg-pink-500 text-white text-sm font-medium shadow-lg hover:bg-pink-600 transition';
+            } else {
+                document.getElementById('modalImage').src = modalData.image;
+                document.getElementById('modalAfterBtn').className = 'px-4 py-1.5 rounded-full bg-pink-500 text-white text-sm font-medium shadow-lg hover:bg-pink-600 transition';
+                document.getElementById('modalBeforeBtn').className = 'px-4 py-1.5 rounded-full bg-white/90 text-gray-800 text-sm font-medium shadow-lg hover:bg-white transition';
             }
-
-            function closeGalleryModal() {
-                document.getElementById('galleryModal').style.display = 'none';
-            }
-        </script>
+        }
+        function closeGalleryModal() {
+            document.getElementById('galleryModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+    </script>
     @endsection

@@ -83,7 +83,7 @@
                     <template x-for="service in filteredServices" :key="service.id">
                         <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col">
                             <template x-if="service.image">
-                                <img :src="'/storage/services/' + service.image" alt="Service Image"
+                                <img :src="'/storage/' + (service.image.includes('/') ? service.image : 'services/' + service.image)" alt="Service Image"
                                     class="w-full h-40 object-cover rounded-xl mb-4" />
                             </template>
                             <div class="flex items-center justify-between mb-2">

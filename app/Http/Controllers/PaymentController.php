@@ -5,14 +5,20 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Booking;
+use App\Models\Setting;
 
 class PaymentController extends Controller
 {
     public function show($id)
     {
         $booking = Booking::with('service')->where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-        $paymentMethods = \App\Models\PaymentMethod::all();
-        return view('payment.index', compact('booking', 'paymentMethods'));
+        $settings = Setting::pluck('value', 'key');
+        
+        $midtransClientKey = $settings['midtrans_client_key'] ?? '';
+        $midtransEnvironment = $settings['midtrans_environment'] ?? 'sandbox';
+        $isMidtransEnabled = !empty($settings['midtrans_server_key']) && !empty($midtransClientKey);
+        
+        return view('payment.index', compact('booking', 'midtransClientKey', 'midtransEnvironment', 'isMidtransEnabled'));
     }
 
     public function success($id)
@@ -28,15 +34,12 @@ class PaymentController extends Controller
             'payment_proof' => 'required|image|max:5120',
         ]);
         $booking = Booking::where('id', $id)->where('user_id', Auth::id())->where('payment_status', 'pending')->firstOrFail();
-        // Simpan file payment proof
         $path = $request->file('payment_proof')->store('payment_proofs', 'public');
-        $method = \App\Models\PaymentMethod::find($request->payment_method);
         $booking->update([
-            'payment_method' => $method ? $method->name : $request->payment_method,
+            'payment_method' => $request->payment_method,
             'payment_proof' => $path,
-            'payment_status' => 'pending', // Menunggu konfirmasi admin
+            'payment_status' => 'pending',
         ]);
-        // Set session booking untuk success jika ingin, tapi sekarang redirect ke success/{id}
         return redirect()->route('payment.success', ['id' => $booking->id])->with('success', 'Payment received!');
     }
 }

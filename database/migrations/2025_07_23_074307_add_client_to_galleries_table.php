@@ -6,23 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('galleries', function (Blueprint $table) {
-            $table->string('client')->nullable()->after('category');
+            if (!Schema::hasColumn('galleries', 'client')) {
+                $table->string('client')->nullable()->after('category');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('galleries', function (Blueprint $table) {
-            $table->dropColumn('client');
+            if (Schema::hasColumn('galleries', 'client')) {
+                $table->dropColumn('client');
+            }
         });
     }
 };

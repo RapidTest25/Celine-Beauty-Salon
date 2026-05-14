@@ -31,14 +31,17 @@
                 !Request::is('/') &&
                 !Request::is('dashboard') &&
                 !Request::is('booking/create') &&
-                !Request::is('payment') &&
+                !Request::is('payment*') &&
                 !Request::is('booking/success') &&
+                !Request::is('success*') &&
                 !Request::is('profile/settings') &&
                 !Request::is('login') &&
                 !Request::is('register') &&
                 !Request::is('forgot-password') &&
                 !Request::is('reset-password*') &&
-                !Request::is('vouchers*'))
+                !Request::is('vouchers*') &&
+                !Request::is('terms-of-service') &&
+                !Request::is('privacy-policy'))
             @include('layouts.navigation')
         @endif
 

@@ -30,6 +30,9 @@ class Booking extends Model
         'payment_validated_at',
         'validated_by',
         'is_home_service',
+        'snap_token',
+        'midtrans_transaction_id',
+        'midtrans_payment_type',
     ];
 
     public function user()

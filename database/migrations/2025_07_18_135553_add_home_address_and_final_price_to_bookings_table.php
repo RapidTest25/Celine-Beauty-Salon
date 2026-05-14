@@ -8,14 +8,22 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('bookings', function (Blueprint $table) {
-            $table->text('home_address')->nullable()->after('notes');
-            $table->integer('final_price')->nullable()->after('home_address');
+            if (!Schema::hasColumn('bookings', 'home_address')) {
+                $table->text('home_address')->nullable()->after('notes');
+            }
+            if (!Schema::hasColumn('bookings', 'final_price')) {
+                $table->integer('final_price')->nullable()->after('home_address');
+            }
         });
     }
     public function down(): void
     {
         Schema::table('bookings', function (Blueprint $table) {
-            $table->dropColumn(['home_address', 'final_price']);
+            $columns = ['home_address', 'final_price'];
+            $existing = array_filter($columns, fn($col) => Schema::hasColumn('bookings', $col));
+            if (!empty($existing)) {
+                $table->dropColumn($existing);
+            }
         });
     }
 };

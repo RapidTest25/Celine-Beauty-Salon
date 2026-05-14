@@ -87,8 +87,8 @@
             <div class="space-y-2">
                 <label class="block font-semibold mb-1">Image</label>
                 <input type="file" name="image" accept="image/*" class="w-full border rounded px-3 py-2">
-                @if ($service->image && Storage::disk('public')->exists($service->image))
-                    <img src="{{ Storage::url($service->image) }}" alt="Service Image"
+                @if ($service->image)
+                    <img src="{{ asset('storage/' . (str_contains($service->image, '/') ? $service->image : 'services/' . $service->image)) }}" alt="Service Image"
                         class="w-32 h-32 object-cover mt-2 rounded-lg border">
                 @endif
             </div>

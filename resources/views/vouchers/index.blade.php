@@ -138,7 +138,7 @@
                         <h3 class="text-xl font-semibold text-gray-900 mb-3">No Vouchers Available</h3>
                         <p class="text-gray-600 mb-6">Maaf, saat ini tidak ada voucher yang tersedia. Silakan cek kembali
                             nanti!</p>
-                        <a href="{{ route('home') }}"
+                        <a href="{{ url('/') }}"
                             class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-pink-600 hover:to-purple-700 transition-all">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

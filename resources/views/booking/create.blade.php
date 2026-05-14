@@ -185,12 +185,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <template x-if="selectedService && filteredStylists.length === 0">
-                                <div class="text-sm text-orange-600 bg-orange-50 p-2 rounded border border-orange-200">
-                                    <span>⚠️ No stylists specialize in "<span x-text="selectedService.category"></span>"
-                                        category. Showing all available stylists.</span>
-                                </div>
-                            </template>
                         </div>
 
                         <!-- Date Selection -->
@@ -205,7 +199,7 @@
                                         </path>
                                     </svg>
                                 </div>
-                                <input type="date" x-model="selectedDate"
+                                <input type="date" x-model="selectedDate" @change="fetchBookedTimes()"
                                     class="w-full pl-10 pr-4 py-3 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:ring-2 focus:ring-pink-200 focus:outline-none bg-white hover:border-pink-300 transition-colors"
                                     :min="today" placeholder="Pick a date">
                             </div>
@@ -222,20 +216,20 @@
                             <div class="grid grid-cols-4 gap-3">
                                 <input type="hidden" name="time" :value="selectedTime" required>
                                 @foreach ($bookingTimes as $time)
-                                    <div class="border rounded-lg px-4 py-2 text-center cursor-pointer transition-all"
-                                        :class="selectedTime === '{{ $time->time }}' ?
-                                            'bg-pink-100 border-pink-500 text-pink-700 font-bold shadow' :
-                                            'border-pink-300 text-pink-600'"
-                                        @click="selectedTime = '{{ $time->time }}'">
+                                    <div class="border rounded-lg px-4 py-2 text-center transition-all"
+                                        :class="bookedTimes.includes('{{ $time->time }}') ? 'bg-gray-100 border-gray-300 text-gray-400 cursor-not-allowed line-through' : (selectedTime === '{{ $time->time }}' ? 'bg-pink-100 border-pink-500 text-pink-700 font-bold shadow cursor-pointer' : 'border-pink-300 text-pink-600 cursor-pointer hover:bg-pink-50')"
+                                        @click="if(!bookedTimes.includes('{{ $time->time }}')) selectedTime = '{{ $time->time }}'">
                                         {{ $time->time }}
+                                        <span x-show="bookedTimes.includes('{{ $time->time }}')" class="block text-xs text-red-400">Booked</span>
                                     </div>
                                 @endforeach
+
                             </div>
                         </div>
 
                         <!-- Voucher Code -->
                         <div class="space-y-3">
-                            <label class="text-base font-medium">Voucher Code (Optional)</label>
+                            <label class="text-base font-medium">Voucher Code (Optional) — <a href="/vouchers" target="_blank" class="text-pink-500 hover:text-pink-700 underline text-sm">Lihat Voucher Tersedia</a></label>
                             <div class="flex gap-3">
                                 <input type="text" x-model="voucherCode" @input="validateVoucher"
                                     class="flex-1 border-pink-200 focus:border-pink-500 rounded-lg"
@@ -479,6 +473,7 @@
                 selectedStylistName: '',
                 selectedDate: '',
                 selectedTime: '',
+                bookedTimes: [],
                 notes: '',
                 isLoading: false,
                 showStylistDropdown: false,
@@ -519,26 +514,84 @@
                         return this.stylists;
                     }
 
-                    // Mapping kategori service ke specialty stylist
-                    const categoryMapping = {
-                        'Hair': ['Hair Specialist'],
-                        'Skincare': ['Skincare Expert'],
-                        'Nails': ['Nail Artist'],
-                        'Beauty': ['Beauty Consultant', 'Makeup Artist']
-                    };
-
+                    const serviceId = parseInt(this.selectedServiceId);
                     const serviceCategory = this.selectedService.category;
-                    const targetSpecialties = categoryMapping[serviceCategory] || [];
 
-                    // Filter stylist berdasarkan specialty yang sesuai dengan kategori service
-                    const filtered = this.stylists.filter(stylist =>
-                        targetSpecialties.includes(stylist.specialty)
-                    );
+                    // Try specialty match first
+                    const categoryMapping = {
+                        "Hair": ["hair"],
+                        "Skincare": ["skin", "skincare", "facial"],
+                        "Nails": ["nail"],
+                        "Beauty": ["beauty", "eyelash", "lash", "makeup", "brow"]
+                    };
+                    const keywords = categoryMapping[serviceCategory] || [];
+                    const bySpecialty = this.stylists.filter(stylist => {
+                        if (!stylist.specialty) return false;
+                        const spec = stylist.specialty.toLowerCase();
+                        return keywords.some(k => spec.includes(k));
+                    });
 
-                    // Jika tidak ada stylist yang cocok, tampilkan semua stylist
-                    return filtered.length > 0 ? filtered : this.stylists;
+                    if (bySpecialty.length > 0) return bySpecialty;
+
+                    // Fallback: always show all stylists
+                    return this.stylists;
                 },
-                today: new Date().toISOString().split('T')[0],
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 onServiceChange() {
                     this.selectedService = this.services.find(s => s.id == this.selectedServiceId);
                     if (this.selectedService && !this.selectedService.home_service && this.serviceLocation === 'home') {
@@ -553,6 +606,7 @@
                     this.selectedStylist = stylist.name;
                     this.selectedStylistName = stylist.name;
                     this.showStylistDropdown = false;
+                    this.fetchBookedTimes();
                 },
                 getInitials(name) {
                     return name.split(' ').map(word => word[0]).join('').toUpperCase();
@@ -568,6 +622,27 @@
                     ];
                     const index = name.charCodeAt(0) % colors.length;
                     return colors[index];
+                },
+                async fetchBookedTimes() {
+                    if (!this.selectedStylist || !this.selectedDate) {
+                        this.bookedTimes = [];
+                        return;
+                    }
+                    try {
+                        const response = await fetch("/api/booking/check-availability", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ stylist: this.selectedStylist, date: this.selectedDate })
+                        });
+                        const data = await response.json();
+                        this.bookedTimes = data.booked_times || [];
+                        if (this.bookedTimes.includes(this.selectedTime)) {
+                            this.selectedTime = "";
+                        }
+                    } catch (e) {
+                        console.error("Error fetching booked times:", e);
+                        this.bookedTimes = [];
+                    }
                 },
                 formatDate(dateStr) {
                     if (!dateStr) return '';

@@ -48,7 +48,7 @@
                         </div>
                         @if ($service->image)
                             <div class="flex items-center gap-2 mt-1">
-                                <img src="{{ Storage::url($service->image) }}" alt="Service Image"
+                                <img src="{{ asset('storage/' . (str_contains($service->image, '/') ? $service->image : 'services/' . $service->image)) }}" alt="Service Image"
                                     class="w-16 h-16 object-cover rounded-xl shadow hover:scale-110 transition-transform duration-200">
                             </div>
                         @endif

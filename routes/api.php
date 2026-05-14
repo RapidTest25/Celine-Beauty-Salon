@@ -10,3 +10,9 @@ Route::get('/user', function (Request $request) {
 
 // Voucher validation endpoint without CSRF protection
 Route::post('/validate-voucher', [AdminVoucherController::class, 'validateVoucher']);
+
+// Midtrans notification webhook
+Route::post('/midtrans/notification', [App\Http\Controllers\MidtransController::class, 'notification']);
+
+// Booking availability check
+Route::post('/booking/check-availability', [App\Http\Controllers\BookingController::class, 'checkAvailability']);

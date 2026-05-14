@@ -28,7 +28,7 @@ class BookingController extends Controller
             'service_id' => 'required|exists:services,id',
             'stylist' => 'required|string',
             'location' => 'required|in:salon,home',
-            'date' => 'required|date',
+            'date' => 'required|date|after_or_equal:today',
             'time' => 'required',
             'notes' => 'nullable|string',
             'home_address' => 'nullable|string',
@@ -37,6 +37,20 @@ class BookingController extends Controller
             'original_price' => 'nullable|numeric|min:0',
             'final_price' => 'nullable|numeric|min:0',
         ]);
+
+        // Check for double booking: same stylist, same date, same time
+        // Only consider bookings that are not cancelled
+        $existingBooking = Booking::where('stylist', $request->stylist)
+            ->where('date', $request->date)
+            ->where('time', $request->time)
+            ->whereNotIn('status', ['cancelled'])
+            ->exists();
+
+        if ($existingBooking) {
+            return back()
+                ->withInput()
+                ->withErrors(['time' => 'Stylist ini sudah dibooking pada tanggal dan jam tersebut. Silakan pilih waktu atau stylist lain.']);
+        }
         
         $service = Service::findOrFail($request->service_id);
         $originalPrice = $request->original_price ?: ($request->location === 'home' ? $service->home_price : $service->price);
@@ -45,7 +59,6 @@ class BookingController extends Controller
         $voucherDiscount = $request->voucher_discount ?? 0;
         $finalPrice = $request->final_price ?: max(0, $originalPrice - $voucherDiscount);
         
-        // Log untuk debugging
         Log::info('Booking creation data:', [
             'original_price' => $originalPrice,
             'voucher_discount' => $voucherDiscount,
@@ -76,16 +89,31 @@ class BookingController extends Controller
             $voucher = Voucher::where('code', $request->voucher_code)->first();
             if ($voucher) {
                 $voucher->increment('used_count');
-                Log::info('Voucher usage updated:', [
-                    'voucher_code' => $voucher->code,
-                    'used_count' => $voucher->used_count,
-                    'usage_limit' => $voucher->usage_limit
-                ]);
             }
         }
         
-        // Simpan ID booking ke session untuk payment
         return redirect()->route('payment.show', ['id' => $booking->id]);
+    }
+
+    /**
+     * API endpoint to check slot availability (used by frontend)
+     */
+    public function checkAvailability(Request $request)
+    {
+        $request->validate([
+            'stylist' => 'required|string',
+            'date' => 'required|date',
+        ]);
+
+        $bookedTimes = Booking::where('stylist', $request->stylist)
+            ->where('date', $request->date)
+            ->whereNotIn('status', ['cancelled'])
+            ->pluck('time')
+            ->toArray();
+
+        return response()->json([
+            'booked_times' => $bookedTimes,
+        ]);
     }
 
     public function index()
@@ -102,7 +130,6 @@ class BookingController extends Controller
 
     public function update(Request $request, Booking $booking)
     {
-        // Partial update: jika hanya status/payment_status, update langsung
         if ($request->has('status') && $request->keys() === ['_token', '_method', 'status']) {
             $request->validate([
                 'status' => 'required|in:pending,confirmed,completed,cancelled',
@@ -117,7 +144,6 @@ class BookingController extends Controller
             $booking->update(['payment_status' => $request->payment_status]);
             return back()->with('success', 'Booking payment status updated!');
         }
-        // Update lengkap (edit booking)
         $validated = $request->validate([
             'service_id' => 'required|exists:services,id',
             'stylist' => 'required|string',
@@ -134,16 +160,10 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking)
     {
-        // If booking used a voucher, decrease the usage count
         if ($booking->voucher_code) {
             $voucher = Voucher::where('code', $booking->voucher_code)->first();
             if ($voucher && $voucher->used_count > 0) {
                 $voucher->decrement('used_count');
-                Log::info('Voucher usage decreased due to booking deletion:', [
-                    'voucher_code' => $voucher->code,
-                    'used_count' => $voucher->used_count,
-                    'booking_id' => $booking->id
-                ]);
             }
         }
         

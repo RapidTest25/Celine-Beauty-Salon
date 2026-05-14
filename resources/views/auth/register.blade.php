@@ -140,9 +140,9 @@
                         </div>
                         <div class="ml-3 text-sm">
                             <label for="terms" class="text-gray-700">
-                                I agree to the <a href="#"
+                                I agree to the <a href="/terms-of-service" target="_blank"
                                     class="text-pink-600 hover:text-pink-500 font-medium">Terms of Service</a> and <a
-                                    href="#" class="text-pink-600 hover:text-pink-500 font-medium">Privacy
+                                    href="/privacy-policy" target="_blank" class="text-pink-600 hover:text-pink-500 font-medium">Privacy
                                     Policy</a>
                             </label>
                         </div>

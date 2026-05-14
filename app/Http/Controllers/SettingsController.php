@@ -10,7 +10,14 @@ class SettingsController extends Controller
     public function index()
     {
         $settings = Setting::all();
-        return view('admin.settings', compact('settings'));
+        $midtransSettings = Setting::whereIn('key', [
+            'midtrans_server_key',
+            'midtrans_client_key',
+            'midtrans_merchant_id',
+            'midtrans_environment',
+        ])->pluck('value', 'key');
+        
+        return view('admin.settings', compact('settings', 'midtransSettings'));
     }
 
     public function update(Request $request, $id)
@@ -32,5 +39,26 @@ class SettingsController extends Controller
         ]);
         Setting::create($request->only('key', 'value'));
         return redirect()->route('admin.settings')->with('success', 'Setting added successfully!');
+    }
+
+    public function updateMidtrans(Request $request)
+    {
+        $request->validate([
+            'midtrans_server_key' => 'nullable|string',
+            'midtrans_client_key' => 'nullable|string',
+            'midtrans_merchant_id' => 'nullable|string',
+            'midtrans_environment' => 'required|in:sandbox,production',
+        ]);
+
+        $keys = ['midtrans_server_key', 'midtrans_client_key', 'midtrans_merchant_id', 'midtrans_environment'];
+
+        foreach ($keys as $key) {
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $request->input($key, '')]
+            );
+        }
+
+        return redirect()->route('admin.settings')->with('success', 'Midtrans settings updated successfully!');
     }
 }

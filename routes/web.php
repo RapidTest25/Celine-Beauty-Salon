@@ -45,7 +45,7 @@ Route::get('/dashboard', function () {
 
 // Admin dashboard routes
 Route::get('/admin/dashboard', [App\Http\Controllers\AdminDashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'admin_only'])
     ->name('dashboard.admin');
 
 // Test route for debugging
@@ -69,23 +69,23 @@ Route::get('/test/admin', function () {
             'line' => $e->getLine()
         ], 500);
     }
-});
+})->middleware(["auth", "admin_only"]);
 
 // Admin test dashboard route
 Route::get('/admin/dashboard-test', function() {
     return view('dashboard.test');
-})->middleware(['auth', 'verified'])->name('admin.dashboard.test');
+})->middleware(['auth', 'verified', 'admin_only'])->name('admin.dashboard.test');
 
 // Admin validation routes
 Route::post('/admin/validate-payment/{bookingId}', [App\Http\Controllers\AdminDashboardController::class, 'validatePayment'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'admin_only'])
     ->name('admin.validate.payment');
 
 Route::get('/admin', function () {
     return redirect()->route('dashboard.admin');
-});
+})->middleware(['auth', 'admin_only']);
 
-Route::get('/admin/testing-revenue', [App\Http\Controllers\AdminDashboardController::class, 'testingRevenue']);
+Route::get("/admin/testing-revenue", [App\Http\Controllers\AdminDashboardController::class, "testingRevenue"])->middleware(["auth", "admin_only"]);
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -111,15 +111,29 @@ Route::middleware(['auth'])->group(function () {
     // Detail booking (dummy)
     Route::get('/booking/{id}', [BookingController::class, 'show'])->name('booking.show');
     // Cancel booking (dummy)
-    Route::post('/booking/{id}/cancel', function ($id) {
-        return back()->with('status', 'Booking dibatalkan.');
-    })->name('booking.cancel');
+    Route::post("/booking/{id}/cancel", function ($id) {
+        $booking = \App\Models\Booking::where("id", $id)->where("user_id", \Illuminate\Support\Facades\Auth::id())->firstOrFail();
+        if ($booking->status === "pending") {
+            $booking->update(["status" => "cancelled"]);
+            if ($booking->voucher_code) {
+                $voucher = \App\Models\Voucher::where("code", $booking->voucher_code)->first();
+                if ($voucher && $voucher->used_count > 0) {
+                    $voucher->decrement("used_count");
+                }
+            }
+            return back()->with("success", "Booking berhasil dibatalkan.");
+        }
+        return back()->with("error", "Booking tidak dapat dibatalkan.");
+    })->name("booking.cancel");
 });
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/payment/{id}', [App\Http\Controllers\PaymentController::class, 'show'])->name('payment.show');
     Route::post('/payment/{id}', [App\Http\Controllers\PaymentController::class, 'store'])->name('payment.pay');
     Route::get('/success/{id}', [App\Http\Controllers\PaymentController::class, 'success'])->name('payment.success');
+    Route::get("/payment/midtrans/finish/{id}", [App\Http\Controllers\MidtransController::class, "finish"])->name("payment.midtrans.finish");
+    Route::post("/payment/midtrans/charge/{id}", [App\Http\Controllers\MidtransController::class, "charge"])->name("payment.midtrans.charge");
+    Route::get("/payment/midtrans/status/{id}", [App\Http\Controllers\MidtransController::class, "checkStatus"])->name("payment.midtrans.status");
     
     // User Voucher Routes
     Route::get('/vouchers', [App\Http\Controllers\VoucherController::class, 'index'])->name('vouchers.index');
@@ -146,6 +160,7 @@ Route::middleware(['auth', 'verified', 'admin_only'])
         Route::get('/settings', [App\Http\Controllers\SettingsController::class, 'index'])->name('settings');
         Route::post('/settings', [App\Http\Controllers\SettingsController::class, 'store'])->name('settings.store');
         Route::patch('/settings/{id}', [App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
+        Route::post("/settings/midtrans", [App\Http\Controllers\SettingsController::class, "updateMidtrans"])->name("settings.midtrans.update");
         // Fallback for GET /admin/bookings/{booking}
         Route::get('bookings/{booking}', function () {
             return redirect()->route('admin.bookings.index');
@@ -282,5 +297,9 @@ Route::get('/test-voucher/{code}', function ($code) {
         return response()->json(['error' => $e->getMessage()]);
     }
 });
+
+// Legal pages
+Route::get("/terms-of-service", function () { return view("legal.terms"); })->name("terms");
+Route::get("/privacy-policy", function () { return view("legal.privacy"); })->name("privacy");
 
 require __DIR__.'/auth.php';

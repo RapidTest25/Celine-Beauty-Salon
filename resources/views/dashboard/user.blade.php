@@ -326,15 +326,28 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="flex items-center md:justify-end">
-                                        <a href="{{ route('booking.show', $booking->id) }}"
+                                    <div class="flex items-center gap-2 md:justify-end flex-wrap">
+                                        @if($booking->payment_status === "pending")
+                                            <a href="{{ route("payment.show", $booking->id) }}"
+                                                class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-2 rounded-full font-semibold shadow hover:from-blue-600 hover:to-cyan-600 transition text-sm">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                                Pay Now
+                                            </a>
+                                        @endif
+                                        <a href="{{ route("booking.show", $booking->id) }}"
                                             class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white px-4 py-2 rounded-full font-semibold shadow hover:from-pink-600 hover:to-purple-700 transition text-sm">
                                             View Details
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
-                                                viewBox="0 0 24 24">
-                                                <path d="M9 5l7 7-7 7" />
-                                            </svg>
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
                                         </a>
+                                        @if($booking->status === "pending")
+                                            <form method="POST" action="{{ route("booking.cancel", $booking->id) }}" onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
+                                                @csrf
+                                                <button type="submit" class="inline-flex items-center gap-2 bg-red-100 text-red-600 px-4 py-2 rounded-full font-semibold shadow hover:bg-red-200 transition text-sm">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    Cancel
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </div>
                             @endforeach

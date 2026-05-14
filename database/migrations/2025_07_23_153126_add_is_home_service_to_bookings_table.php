@@ -6,23 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('bookings', function (Blueprint $table) {
-            $table->boolean('is_home_service')->default(false)->after('location');
+            if (!Schema::hasColumn('bookings', 'is_home_service')) {
+                $table->boolean('is_home_service')->default(false)->after('location');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('bookings', function (Blueprint $table) {
-            $table->dropColumn('is_home_service');
+            if (Schema::hasColumn('bookings', 'is_home_service')) {
+                $table->dropColumn('is_home_service');
+            }
         });
     }
 };

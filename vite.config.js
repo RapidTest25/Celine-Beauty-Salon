@@ -6,21 +6,8 @@ export default defineConfig({
         laravel({
             input: ["resources/css/app.css", "resources/js/app.js"],
             refresh: true,
-            publicDirectory: "../public",
-            buildDirectory: "build",
         }),
     ],
-    build: {
-        outDir: "../public/build",
-        emptyOutDir: true,
-        manifest: "manifest.json",
-        rollupOptions: {
-            input: {
-                app: "resources/js/app.js",
-                css: "resources/css/app.css",
-            },
-        },
-    },
     server: {
         hmr: {
             host: "localhost",
